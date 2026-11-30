@@ -326,6 +326,64 @@
         background: var(--muted);
       }
 
+      /* TIMER */
+
+      .timer-display {
+        font-family: "Geist Mono", ui-monospace, monospace;
+        font-size: 2.5rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        text-align: center;
+        line-height: 1;
+        padding: 0.5rem 0;
+      }
+
+      .timer-presets {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .timer-presets .btn {
+        flex: 1;
+        height: 2rem;
+        padding: 0 0.5rem;
+        font-size: 0.75rem;
+        background: transparent;
+        color: var(--muted-foreground);
+        border-color: var(--border);
+      }
+
+      .timer-presets .btn:hover {
+        background: var(--muted);
+        color: var(--foreground);
+      }
+
+      .timer-presets .btn.active {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: transparent;
+      }
+
+      .timer-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .timer-actions .btn {
+        flex: 1;
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: var(--foreground);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--muted);
+      }
+
       /* EDITOR */
 
       .editor {
@@ -498,6 +556,51 @@
             </div>
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Cronômetro</h2>
+            <span class="badge" id="timer-status">Pronto</span>
+          </div>
+          <div class="card-content">
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div class="timer-presets">
+              <button
+                class="btn"
+                data-minutes="15"
+                onclick="setTimerPreset(15)"
+              >
+                15 min
+              </button>
+              <button
+                class="btn active"
+                data-minutes="25"
+                onclick="setTimerPreset(25)"
+              >
+                25 min
+              </button>
+              <button
+                class="btn"
+                data-minutes="40"
+                onclick="setTimerPreset(40)"
+              >
+                40 min
+              </button>
+            </div>
+            <div class="timer-actions">
+              <button
+                class="btn btn-primary"
+                id="timer-toggle"
+                onclick="toggleTimer()"
+              >
+                Iniciar
+              </button>
+              <button class="btn btn-outline" onclick="resetTimer()">
+                Resetar
+              </button>
+            </div>
+          </div>
+        </div>
       </aside>
 
       <main class="editor">
@@ -628,6 +731,92 @@ Tudo é salvo automaticamente.
 
       updateClock();
       setInterval(updateClock, 1000);
+
+      let timerSeconds = 25 * 60;
+      let timerRemaining = timerSeconds;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      const timerDisplay = document.getElementById("timer-display");
+      const timerToggle = document.getElementById("timer-toggle");
+      const timerStatus = document.getElementById("timer-status");
+
+      function formatTimer(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function renderTimer() {
+        timerDisplay.textContent = formatTimer(timerRemaining);
+      }
+
+      function setTimerPreset(minutes) {
+        if (timerRunning) pauseTimer();
+
+        timerSeconds = minutes * 60;
+        timerRemaining = timerSeconds;
+        renderTimer();
+        timerStatus.textContent = "Pronto";
+
+        document.querySelectorAll(".timer-presets .btn").forEach((btn) => {
+          btn.classList.toggle(
+            "active",
+            Number(btn.dataset.minutes) === minutes,
+          );
+        });
+      }
+
+      function toggleTimer() {
+        if (timerRunning) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      }
+
+      function startTimer() {
+        if (timerRemaining <= 0) {
+          timerRemaining = timerSeconds;
+        }
+
+        timerRunning = true;
+        timerToggle.textContent = "Pausar";
+        timerStatus.textContent = "Em foco";
+
+        timerInterval = setInterval(() => {
+          timerRemaining -= 1;
+          renderTimer();
+
+          if (timerRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRunning = false;
+            timerToggle.textContent = "Iniciar";
+            timerStatus.textContent = "Concluído";
+          }
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        timerToggle.textContent = "Iniciar";
+        timerStatus.textContent = "Pausado";
+      }
+
+      function resetTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        timerRemaining = timerSeconds;
+        timerToggle.textContent = "Iniciar";
+        timerStatus.textContent = "Pronto";
+        renderTimer();
+      }
+
+      renderTimer();
     </script>
   </body>
 </html>
