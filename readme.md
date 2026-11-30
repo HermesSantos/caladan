@@ -1,6 +1,6 @@
 # Caladan Focus
 
-Ambiente minimalista para concentração: música, brown noise e anotações em uma única página, sem servidor e sem distrações.
+Ambiente minimalista para concentração: música, brown noise, cronômetro e anotações em uma única página, sem servidor e sem distrações.
 
 ---
 
@@ -9,6 +9,8 @@ Ambiente minimalista para concentração: música, brown noise e anotações em 
 * Anotações com salvamento automático (`localStorage`)
 * Player de música do YouTube
 * Player de brown noise do YouTube (os dois tocam ao mesmo tempo)
+* Cronômetro decrescente com presets de 15, 25 e 40 minutos
+* Frase motivacional aleatória na navbar (com letreiro quando a citação é longa)
 * Relógio em tempo real
 * Temas selecionáveis (persistidos no navegador)
 * Zero dependências
@@ -64,7 +66,7 @@ Troque pelo seletor no canto superior direito. A escolha fica salva em `localSto
 
 ```
 +--------------------------------------------------------------+
-| Caladan Focus          [tema ▾]              data · hora     |
+| Caladan Focus  “frase motivacional…”  [tema ▾]  data · hora  |
 +--------------------------+-----------------------------------+
 |                          |                                   |
 | Música                   |                                   |
@@ -77,8 +79,20 @@ Troque pelo seletor no canto superior direito. A escolha fica salva em `localSto
 | │                      │ |                                   |
 | └──────────────────────┘ |                                   |
 |                          |                                   |
+| Cronômetro               |                                   |
+| 25:00  [15] [25] [40]    |                                   |
+| [Iniciar] [Resetar]      |                                   |
+|                          |                                   |
 +--------------------------+-----------------------------------+
 ```
+
+## Frase motivacional
+
+Ao carregar, a página busca uma citação aleatória em:
+
+`https://moraislucas.github.io/MeMotive/phrases.json`
+
+Se a frase couber na navbar, fica centralizada. Se for longa, desliza em letreiro contínuo. Em telas menores que 860px, a frase fica oculta.
 
 ## Persistência
 
