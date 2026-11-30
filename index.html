@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Caladan Focus</title>
+    <link rel="icon" id="favicon" href="" />
     <script>
       (function () {
         const saved = localStorage.getItem("focus-theme");
@@ -863,10 +864,109 @@ Tudo é salvo automaticamente.
       let timerRemaining = timerSeconds;
       let timerInterval = null;
       let timerRunning = false;
+      let titleBlinkInterval = null;
+      let titleBlinkOn = false;
 
+      const DEFAULT_TITLE = "Caladan Focus";
+      const ALERT_TITLE = "⏰ Tempo esgotado! — Caladan Focus";
       const timerDisplay = document.getElementById("timer-display");
       const timerToggle = document.getElementById("timer-toggle");
       const timerStatus = document.getElementById("timer-status");
+      const faviconEl = document.getElementById("favicon");
+
+      function createFavicon(alert) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 32;
+        canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = alert ? "#ef4444" : "#fafafa";
+        if (typeof ctx.roundRect === "function") {
+          ctx.beginPath();
+          ctx.roundRect(2, 2, 28, 28, 6);
+          ctx.fill();
+        } else {
+          ctx.fillRect(2, 2, 28, 28);
+        }
+
+        ctx.fillStyle = alert ? "#ffffff" : "#18181b";
+        ctx.font = "bold 16px Geist, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(alert ? "!" : "C", 16, 17);
+
+        return canvas.toDataURL("image/png");
+      }
+
+      const faviconDefault = createFavicon(false);
+      const faviconAlert = createFavicon(true);
+      faviconEl.href = faviconDefault;
+
+      function ensureNotificationPermission() {
+        if (!("Notification" in window)) return;
+        if (Notification.permission === "default") {
+          Notification.requestPermission();
+        }
+      }
+
+      function showDesktopNotification() {
+        if (!("Notification" in window)) return;
+        if (Notification.permission !== "granted") return;
+
+        try {
+          new Notification("Caladan Focus", {
+            body: "Tempo esgotado! Sua sessão de foco terminou.",
+            icon: faviconAlert,
+            tag: "caladan-timer-done",
+            renotify: true,
+          });
+        } catch {
+          // Alguns browsers bloqueiam Notification fora de service worker
+        }
+      }
+
+      function startTitleBlink() {
+        stopTitleBlink();
+        titleBlinkOn = true;
+        document.title = ALERT_TITLE;
+
+        titleBlinkInterval = setInterval(() => {
+          titleBlinkOn = !titleBlinkOn;
+          document.title = titleBlinkOn ? ALERT_TITLE : DEFAULT_TITLE;
+        }, 1000);
+      }
+
+      function stopTitleBlink() {
+        if (titleBlinkInterval) {
+          clearInterval(titleBlinkInterval);
+          titleBlinkInterval = null;
+        }
+        titleBlinkOn = false;
+        document.title = DEFAULT_TITLE;
+      }
+
+      function setFaviconAlert(active) {
+        faviconEl.href = active ? faviconAlert : faviconDefault;
+      }
+
+      function clearTimerAlerts() {
+        stopTitleBlink();
+        setFaviconAlert(false);
+      }
+
+      function notifyTimerDone() {
+        showDesktopNotification();
+        startTitleBlink();
+        setFaviconAlert(true);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          clearTimerAlerts();
+        }
+      });
+
+      window.addEventListener("focus", clearTimerAlerts);
 
       function formatTimer(seconds) {
         const m = Math.floor(seconds / 60);
@@ -885,6 +985,7 @@ Tudo é salvo automaticamente.
         timerRemaining = timerSeconds;
         renderTimer();
         timerStatus.textContent = "Pronto";
+        clearTimerAlerts();
 
         document.querySelectorAll(".timer-presets .btn").forEach((btn) => {
           btn.classList.toggle(
@@ -907,6 +1008,9 @@ Tudo é salvo automaticamente.
           timerRemaining = timerSeconds;
         }
 
+        clearTimerAlerts();
+        ensureNotificationPermission();
+
         timerRunning = true;
         timerToggle.textContent = "Pausar";
         timerStatus.textContent = "Em foco";
@@ -921,6 +1025,7 @@ Tudo é salvo automaticamente.
             timerRunning = false;
             timerToggle.textContent = "Iniciar";
             timerStatus.textContent = "Concluído";
+            notifyTimerDone();
           }
         }, 1000);
       }
@@ -940,6 +1045,7 @@ Tudo é salvo automaticamente.
         timerRemaining = timerSeconds;
         timerToggle.textContent = "Iniciar";
         timerStatus.textContent = "Pronto";
+        clearTimerAlerts();
         renderTimer();
       }
 
