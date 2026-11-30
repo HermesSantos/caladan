@@ -88,9 +88,7 @@ Troque pelo seletor no canto superior direito. A escolha fica salva em `localSto
 
 ## Frase motivacional
 
-Ao carregar, a página busca uma citação aleatória em:
-
-`https://moraislucas.github.io/MeMotive/phrases.json`
+Ao carregar, a página escolhe uma citação aleatória do arquivo local `p1.js` (frases de atletas e figuras inspiradoras).
 
 Se a frase couber na navbar, fica centralizada. Se for longa, desliza em letreiro contínuo. Em telas menores que 860px, a frase fica oculta.
 

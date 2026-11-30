@@ -689,6 +689,7 @@ Tudo é salvo automaticamente.
 
     <footer id="theme-label">caladan · shadcn</footer>
 
+    <script src="p1.js"></script>
     <script>
       const DEFAULT_MUSIC =
         "https://www.youtube.com/watch?v=gOwbMN0JswA&t=1712s";
@@ -830,28 +831,26 @@ Tudo é salvo automaticamente.
         });
       }
 
-      async function loadMotivationalQuote() {
+      function loadMotivationalQuote() {
         const track = document.getElementById("header-quote-track");
+        const phrases = MOTIVATIONAL_QUOTES;
 
-        try {
-          const res = await fetch(
-            "https://moraislucas.github.io/MeMotive/phrases.json",
-          );
-          const phrases = await res.json();
-          const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-
-          currentQuoteHtml =
-            "“" +
-            phrase.quote +
-            "” <span class=\"quote-author\">— " +
-            phrase.author +
-            "</span>";
-
-          setupQuoteMarquee();
-        } catch {
+        if (!phrases || !phrases.length) {
           currentQuoteHtml = "";
           track.textContent = "";
+          return;
         }
+
+        const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+
+        currentQuoteHtml =
+          "“" +
+          phrase.frase +
+          "” <span class=\"quote-author\">— " +
+          phrase.atleta +
+          "</span>";
+
+        setupQuoteMarquee();
       }
 
       loadMotivationalQuote();
