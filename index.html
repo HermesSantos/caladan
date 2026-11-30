@@ -146,10 +146,61 @@
         color: var(--brand-title);
       }
 
+      .header-quote {
+        flex: 1;
+        min-width: 0;
+        margin: 0 1.5rem;
+        overflow: hidden;
+        mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 1.25rem,
+          #000 calc(100% - 1.25rem),
+          transparent
+        );
+      }
+
+      .header-quote-track {
+        display: inline-block;
+        white-space: nowrap;
+        color: var(--muted-foreground);
+        font-size: 0.9375rem;
+        line-height: 1.35;
+      }
+
+      .header-quote-track .quote-author {
+        opacity: 0.7;
+      }
+
+      .header-quote-item {
+        display: inline-block;
+        padding-right: 4rem;
+      }
+
+      .header-quote.marquee .header-quote-track {
+        animation: quote-marquee var(--marquee-duration, 30s) linear infinite;
+      }
+
+      @keyframes quote-marquee {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .header-quote.marquee .header-quote-track {
+          animation: none;
+        }
+      }
+
       .header-right {
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        flex-shrink: 0;
       }
 
       #clock {
@@ -478,6 +529,10 @@
         #clock {
           display: none;
         }
+
+        .header-quote {
+          display: none;
+        }
       }
     </style>
   </head>
@@ -486,6 +541,9 @@
       <div class="brand">
         <div class="brand-mark">C</div>
         <h1>Caladan Focus</h1>
+      </div>
+      <div class="header-quote" id="header-quote" aria-live="polite">
+        <span class="header-quote-track" id="header-quote-track"></span>
       </div>
       <div class="header-right">
         <select
@@ -731,6 +789,75 @@ Tudo é salvo automaticamente.
 
       updateClock();
       setInterval(updateClock, 1000);
+
+      let currentQuoteHtml = "";
+
+      function setupQuoteMarquee() {
+        const container = document.getElementById("header-quote");
+        const track = document.getElementById("header-quote-track");
+
+        if (!currentQuoteHtml) return;
+
+        container.classList.remove("marquee");
+        container.style.removeProperty("--marquee-duration");
+        track.style.display = "";
+        track.style.textAlign = "";
+        track.innerHTML =
+          '<span class="header-quote-item">' + currentQuoteHtml + "</span>";
+
+        requestAnimationFrame(() => {
+          const overflows = track.scrollWidth > container.clientWidth + 4;
+
+          if (!overflows) {
+            track.style.display = "block";
+            track.style.textAlign = "center";
+            return;
+          }
+
+          track.innerHTML =
+            '<span class="header-quote-item">' +
+            currentQuoteHtml +
+            "</span>" +
+            '<span class="header-quote-item" aria-hidden="true">' +
+            currentQuoteHtml +
+            "</span>";
+
+          const distance = track.scrollWidth / 2;
+          const duration = Math.max(18, distance / 28);
+          container.style.setProperty("--marquee-duration", duration + "s");
+          container.classList.add("marquee");
+        });
+      }
+
+      async function loadMotivationalQuote() {
+        const track = document.getElementById("header-quote-track");
+
+        try {
+          const res = await fetch(
+            "https://moraislucas.github.io/MeMotive/phrases.json",
+          );
+          const phrases = await res.json();
+          const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+
+          currentQuoteHtml =
+            "“" +
+            phrase.quote +
+            "” <span class=\"quote-author\">— " +
+            phrase.author +
+            "</span>";
+
+          setupQuoteMarquee();
+        } catch {
+          currentQuoteHtml = "";
+          track.textContent = "";
+        }
+      }
+
+      loadMotivationalQuote();
+      window.addEventListener("resize", () => {
+        clearTimeout(window.__quoteResizeTimer);
+        window.__quoteResizeTimer = setTimeout(setupQuoteMarquee, 200);
+      });
 
       let timerSeconds = 25 * 60;
       let timerRemaining = timerSeconds;
